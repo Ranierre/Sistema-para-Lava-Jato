@@ -1,0 +1,117 @@
+====================================================================
+
+PROPOSTA COMERCIAL E TÉCNICA — SISTEMA PARA LAVA-JATO
+
+====================================================================
+
+
+
+PROPONENTE: Saimon Ranierri Souza Brito
+
+CONTATO: (73) 98881-8602
+
+REFERÊNCIA: PROP-2026-LJ01
+
+
+
+1. OBJETIVO DO PROJETO
+
+--------------------------------------------------------------------
+
+Desenvolver e implantar um sistema web sob medida para organizar o
+
+atendimento, cadastros, orçamentos, ordens de serviço, controle
+
+financeiro e agendamentos de um lava-jato / estética automotiva.
+
+
+
+O sistema roda diretamente no computador da loja (servidor local),
+
+eliminando mensalidades de hospedagem em nuvem, mas com acesso
+
+responsivo pelo celular tanto no Wi-Fi interno quanto fora da loja
+
+(via túnel privado seguro).
+
+
+
+2. ESCOPO FUNCIONAL (REQUISITOS)
+
+--------------------------------------------------------------------
+
+[1] Tela inicial com login e senha criptografada.
+
+[2] Cadastro de clientes (nome, telefone, endereço, CPF) e vínculo
+
+    de múltiplos veículos (carros/motos: marca, modelo e placa).
+
+[3] Card de orçamento e OS com busca rápida de clientes cadastrados
+
+    e inclusão de serviços com valores editáveis.
+
+[4] Salvamento como orçamento no histórico do cliente + exportação
+
+    em PDF detalhado (cliente, veículo e serviços discriminados).
+
+[5] Conversão de orçamento aprovado em Ordem de Serviço (OS).
+
+[6] Gestão financeira (à vista ou entrada + saldo na retirada) e
+
+    agendamento de entrada/saída integrado ao Google Agenda.
+
+[7] Baixa definitiva da OS com emissão de Nota Comercial em PDF.
+
+[8] Integração com API da Tabela FIPE para busca automática de
+
+    marcas e modelos (com fallback para digitação manual).
+
+
+
+3. CRONOGRAMA DE ENTREGAS (4 SEMANAS)
+
+--------------------------------------------------------------------
+
+- Fase 1 (Semana 1): Servidor local, SQLite, login, clientes/veículos
+
+  e integração com API FIPE.
+
+- Fase 2 (Semana 2): Catálogo de serviços, card de orçamento,
+
+  histórico e geração do PDF detalhado (gatilho da 2ª parcela).
+
+- Fase 3 (Semana 3): Conversão para OS, financeiro fracionado e
+
+  integração com Google Agenda.
+
+- Fase 4 (Semana 4): Baixa da OS, Nota Comercial em PDF, ajustes
+
+  mobile, implantação no PC da loja, acesso remoto e backup.
+
+
+
+4. INVESTIMENTO E CONDIÇÕES (SUGESTÃO)
+
+--------------------------------------------------------------------
+
+- Valor total sugerido: R$ 3.000,00 (sem mensalidade obrigatória)
+
+- Pagamento: 40% na aprovação | 30% na Fase 2 | 30% na entrega final
+
+- Garantia técnica: 30 dias após a implantação
+
+- Suporte mensal opcional (pós-garantia): R$ 180,00/mês
+
+
+
+5. PREMISSAS IMPORTANTES
+
+--------------------------------------------------------------------
+
+- Nota Comercial vs. NFS-e: O comprovante gerado na baixa é uma
+
+  Nota Comercial interna (sem valor fiscal na prefeitura).
+
+- Servidor Local: O PC da loja precisa ficar ligado e com internet
+
+  para acesso remoto pelo celular, consulta FIPE e Google Agenda.
