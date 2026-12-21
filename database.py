@@ -41,7 +41,7 @@ def init_db() -> None:
                 FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE
             );
 
-            CREATE TABLE IF NOT EXISTS catalago_servico (
+            CREATE TABLE IF NOT EXISTS catalogo_servicos (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 nome TEXT NOT NULL,
                 valor_padrao REAL NOT NULL DEFAULT 0.0
@@ -93,4 +93,19 @@ def init_db() -> None:
             conn.execute(
                 "INSERT INTO usuarios (nome, login, senha_hash) VALUES (?, ?, ?)",
                 ("Administrador", "admin", generate_password_hash("admin123")),
+            )
+
+        qtd_servicos = conn.execute("SELECT COUNT(*) FROM catalogo_servicos").fetchone()[0]
+        if qtd_servicos == 0:
+            servicos_iniciais = [
+                ("Lavagem Simples", 60.00),
+                ("Lavagem Técnica Detalhada", 120.00),
+                ("Higienização Interna Completa", 280.00),
+                ("Polimento Comercial", 450.00),
+                ("Lavagem de Motor", 90.00),
+                ("Lavagem de Moto", 45.00),
+            ]
+            conn.executemany(
+                "INSERT INTO catalogo_servicos (nome, valor_padrao) VALUES (?, ?)",
+                servicos_iniciais,
             )
