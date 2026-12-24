@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="mb-0">{{ cliente.nome }}</h2>
+      <small class="text-muted">Tel: {{ cliente.telefone }} | CPF: {{ cliente.cpf or "Não informado" }}</small>
+    </div>
+    <a href="{{ url_for('novo_orcamento') }}" class="btn btn-primary">+ Novo Orçamento</a>
+  </div>
+
+  <div class="card p-3 mb-4 shadow-sm">
+    <strong>Veículos Cadastrados:</strong>
+    <div class="mt-2 d-flex flex-wrap gap-2">
+      {% for v in veiculos %}
+      <span class="badge bg-secondary p-2">{{ v.marca }} {{ v.modelo }} — {{ v.placa }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header fw-bold">Histórico de Orçamentos e Ordens de Serviço</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Data</th>
+            <th>Veículo</th>
+            <th>Status</th>
+            <th>Valor Total</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in registros %}
+          <tr>
+            <td>#{{ "%04d"|format(r.id) }}</td>
+            <td>{{ r.criado_em[:10] }}</td>
+            <td>{{ r.marca }} {{ r.modelo }} ({{ r.placa }})</td>
+            <td>
+              <span class="badge {% if r.status == 'ORCAMENTO' %}bg-warning text-dark{% elif r.status == 'EM_ANDAMENTO' %}bg-info text-dark{% else %}bg-success{% endif %}">
+                {{ r.status }}
+              </span>
+            </td>
+            <td>R$ {{ "%.2f"|format(r.valor_total)|replace(".", ",") }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('baixar_pdf_orcamento', os_id=r.id) }}" class="btn btn-sm btn-outline-primary">
+                Baixar PDF
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">Nenhum orçamento registrado para este cliente.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

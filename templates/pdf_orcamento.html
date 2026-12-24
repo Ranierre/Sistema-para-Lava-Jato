@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @page { size: A4; margin: 1.8cm; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #1e293b; font-size: 11px; }
+    .header { background-color: #1b365d; color: #ffffff; padding: 16px; margin-bottom: 18px; }
+    .header h1 { margin: 0; font-size: 18px; }
+    .header p { margin: 4px 0 0 0; font-size: 10px; color: #cbd5e1; }
+    .box { border: 1px solid #cbd5e1; padding: 10px; margin-bottom: 14px; background-color: #f8fafc; }
+    .box-title { font-weight: bold; color: #1b365d; font-size: 11px; margin-bottom: 6px; text-transform: uppercase; }
+    table.info { width: 100%; border-collapse: collapse; }
+    table.info td { padding: 3px 4px; }
+    table.itens { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    table.itens th { background-color: #1b365d; color: #ffffff; text-align: left; padding: 8px; font-size: 11px; }
+    table.itens td { border-bottom: 1px solid #cbd5e1; padding: 8px; }
+    .valor { text-align: right; width: 130px; }
+    .total-row td { background-color: #e0f2fe; font-weight: bold; font-size: 13px; color: #1b365d; border-top: 2px solid #1b365d; }
+    .obs { margin-top: 14px; font-size: 10px; color: #475569; }
+    .footer { margin-top: 30px; text-align: center; font-size: 9px; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ORÇAMENTO DE SERVIÇOS #{{ "%04d"|format(orcamento.id) }}</h1>
+    <p>Estética Automotiva & Lava-Jato • Emitido em {{ orcamento.criado_em[:16] }}</p>
+  </div>
+
+  <div class="box">
+    <div class="box-title">Dados do Cliente e Veículo</div>
+    <table class="info">
+      <tr>
+        <td><strong>Cliente:</strong> {{ orcamento.cliente_nome }}</td>
+        <td><strong>Telefone:</strong> {{ orcamento.cliente_telefone }}</td>
+      </tr>
+      <tr>
+        <td><strong>CPF:</strong> {{ orcamento.cliente_cpf or "—" }}</td>
+        <td><strong>Endereço:</strong> {{ orcamento.cliente_endereco or "—" }}</td>
+      </tr>
+      <tr>
+        <td><strong>Veículo:</strong> {{ orcamento.veiculo_marca }} {{ orcamento.veiculo_modelo }}</td>
+        <td><strong>Placa:</strong> {{ orcamento.veiculo_placa }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <table class="itens">
+    <thead>
+      <tr>
+        <th>Serviço Discriminado</th>
+        <th class="valor">Valor (R$)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in itens %}
+      <tr>
+        <td>{{ item.descricao }}</td>
+        <td class="valor">R$ {{ "%.2f"|format(item.valor)|replace(".", ",") }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td>TOTAL DO ORÇAMENTO</td>
+        <td class="valor">R$ {{ "%.2f"|format(orcamento.valor_total)|replace(".", ",") }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  {% if orcamento.observacoes %}
+  <div class="obs">
+    <strong>Observações:</strong> {{ orcamento.observacoes }}
+  </div>
+  {% endif %}
+
+  <div class="footer">
+    Documento de orçamento sem valor fiscal • Valores sujeitos a confirmação após vistoria presencial.
+  </div>
+</body>
+</html>

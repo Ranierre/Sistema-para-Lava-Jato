@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">Novo Orçamento / Ordem de Serviço</h2>
+
+  <form method="POST" id="form-orcamento" class="card p-4 shadow-sm">
+    <!-- 1. Busca Rápida de Cliente -->
+    <div class="mb-3 position-relative">
+      <label class="form-label fw-bold">1. Buscar Cliente (Nome, CPF ou Placa)</label>
+      <input type="text" id="busca-cliente" class="form-control"
+             placeholder="Digite pelo menos 2 letras ou números..." autocomplete="off">
+      <div id="resultados-busca" class="list-group position-absolute w-100 shadow" style="z-index: 1000;"></div>
+    </div>
+
+    <input type="hidden" name="cliente_id" id="cliente_id" required>
+
+    <!-- Cliente selecionado + escolha do veículo -->
+    <div id="painel-cliente" class="alert alert-light border d-none mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong id="cliente-selecionado-nome"></strong>
+        <span id="cliente-selecionado-info" class="text-muted small"></span>
+      </div>
+      <label class="form-label fw-bold">Veículo</label>
+      <select name="veiculo_id" id="veiculo_id" class="form-select" required></select>
+    </div>
+
+    <!-- 2. Seleção de Serviços -->
+    <div class="mb-3">
+      <label class="form-label fw-bold">2. Adicionar Serviços</label>
+      <div class="row g-2">
+        <div class="col-md-8">
+          <select id="select-catalogo" class="form-select">
+            <option value="">-- Escolha um serviço do catálogo --</option>
+            {% for s in catalogo %}
+            <option value="{{ s.nome }}" data-valor="{{ '%.2f'|format(s.valor_padrao) }}">
+              {{ s.nome }} (R$ {{ "%.2f"|format(s.valor_padrao)|replace(".", ",") }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="button" id="btn-add-catalogo" class="btn btn-outline-primary w-100">+ Do Catálogo</button>
+          <button type="button" id="btn-add-avulso" class="btn btn-outline-secondary w-100">+ Avulso</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela de itens escolhidos (com valor editável na hora) -->
+    <div class="table-responsive mb-3">
+      <table class="table table-bordered align-middle" id="tabela-itens">
+        <thead class="table-light">
+          <tr>
+            <th>Descrição do Serviço</th>
+            <th style="width: 170px;">Valor (R$)</th>
+            <th style="width: 70px;"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Total calculado automaticamente -->
+    <div class="d-flex justify-content-end align-items-center mb-3">
+      <h4 class="mb-0">Total: <span id="valor-total" class="text-primary">R$ 0,00</span></h4>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label">Observações (opcional)</label>
+      <textarea name="observacoes" class="form-control" rows="2"
+                placeholder="Ex: Banco dianteiro com mancha de café; validade do orçamento 7 dias."></textarea>
+    </div>
+
+    <!-- Botões de ação -->
+    <div class="d-flex flex-wrap gap-2 justify-content-end">
+      <button type="submit" name="acao" value="ORCAMENTO" class="btn btn-secondary btn-lg">
+        Salvar como Orçamento
+      </button>
+      <button type="submit" name="acao" value="OS" class="btn btn-success btn-lg">
+        Iniciar como Ordem de Serviço
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+const inputBusca = document.getElementById("busca-cliente");
+const divResultados = document.getElementById("resultados-busca");
+const painelCliente = document.getElementById("painel-cliente");
+const selectVeiculo = document.getElementById("veiculo_id");
+const tbody = document.querySelector("#tabela-itens tbody");
+const spanTotal = document.getElementById("valor-total");
+
+let timerBusca = null;
+
+inputBusca.addEventListener("input", () => {
+  clearTimeout(timerBusca);
+  const termo = inputBusca.value.trim();
+  if (termo.length < 2) {
+    divResultados.innerHTML = "";
+    return;
+  }
+  timerBusca = setTimeout(async () => {
+    const resp = await fetch(`/api/buscar-clientes?q=${encodeURIComponent(termo)}`);
+    const lista = await resp.json();
+    divResultados.innerHTML = "";
+
+    if (lista.length === 0) {
+      divResultados.innerHTML = '<div class="list-group-item text-muted">Nenhum cliente encontrado</div>';
+      return;
+    }
+
+    lista.forEach(cli => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "list-group-item list-group-item-action";
+      const placas = cli.veiculos.map(v => `${v.modelo} (${v.placa})`).join(", ");
+      btn.innerHTML = `<strong>${cli.nome}</strong> <small class="text-muted">${cli.cpf} • ${placas}</small>`;
+      btn.onclick = () => selecionarCliente(cli);
+      divResultados.appendChild(btn);
+    });
+  }, 250);
+});
+
+function selecionarCliente(cli) {
+  document.getElementById("cliente_id").value = cli.id;
+  document.getElementById("cliente-selecionado-nome").textContent = cli.nome;
+  document.getElementById("cliente-selecionado-info").textContent = `${cli.telefone} ${cli.cpf ? "• CPF: " + cli.cpf : ""}`;
+
+  selectVeiculo.innerHTML = "";
+  cli.veiculos.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v.id;
+    opt.textContent = `${v.marca} ${v.modelo} — Placa: ${v.placa}`;
+    selectVeiculo.appendChild(opt);
+  });
+
+  painelCliente.classList.remove("d-none");
+  divResultados.innerHTML = "";
+  inputBusca.value = cli.nome;
+}
+
+function adicionarLinha(descricao = "", valor = "") {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" name="item_descricao[]" class="form-control" value="${descricao}" required></td>
+    <td><input type="text" name="item_valor[]" class="form-control campo-valor" value="${valor}" placeholder="0,00" required></td>
+    <td class="text-center">
+      <button type="button" class="btn btn-sm btn-outline-danger btn-remover">✕</button>
+    </td>
+  `;
+  tr.querySelector(".campo-valor").addEventListener("input", recalcularTotal);
+  tr.querySelector(".btn-remover").addEventListener("click", () => {
+    tr.remove();
+    recalcularTotal();
+  });
+  tbody.appendChild(tr);
+  recalcularTotal();
+}
+
+function recalcularTotal() {
+  let soma = 0;
+  document.querySelectorAll(".campo-valor").forEach(inp => {
+    const num = parseFloat(inp.value.replace(/\./g, "").replace(",", "."));
+    if (!isNaN(num)) soma += num;
+  });
+  spanTotal.textContent = soma.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+document.getElementById("btn-add-catalogo").addEventListener("click", () => {
+  const sel = document.getElementById("select-catalogo");
+  const opt = sel.options[sel.selectedIndex];
+  if (!opt.value) return;
+  const valFormatado = opt.dataset.valor.replace(".", ",");
+  adicionarLinha(opt.value, valFormatado);
+  sel.selectedIndex = 0;
+});
+
+document.getElementById("btn-add-avulso").addEventListener("click", () => adicionarLinha());
+</script>
+{% endblock %}

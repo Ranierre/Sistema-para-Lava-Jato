@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Clientes — Sistema Lava-Jato{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4" style="color: #1b365d;">Cadastro de Clientes e Veículos</h2>
+
+  <form method="POST" class="card p-4 mb-4 border-0 shadow-sm">
+    <h5 class="mb-3">Dados do Cliente</h5>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <label class="form-label">Nome Completo *</label>
+        <input type="text" name="nome" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Telefone / WhatsApp *</label>
+        <input type="text" name="telefone" class="form-control" placeholder="(73) 99999-9999" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">CPF</label>
+        <input type="text" name="cpf" class="form-control" placeholder="000.000.000-00">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Endereço</label>
+        <input type="text" name="endereco" class="form-control">
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Veículo (Tabela FIPE)</h5>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="modo-manual">
+        <label class="form-check-label small" for="modo-manual">Digitar manualmente (offline)</label>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Tipo *</label>
+        <select name="tipo" id="fipe-tipo" class="form-select">
+          <option value="carros">Carro</option>
+          <option value="motos">Moto</option>
+        </select>
+      </div>
+
+      <!-- Seletores FIPE -->
+      <div class="col-md-3 fipe-select-group">
+        <label class="form-label">Marca (FIPE) *</label>
+        <select id="fipe-marca" class="form-select">
+          <option value="">Carregando marcas...</option>
+        </select>
+      </div>
+      <div class="col-md-3 fipe-select-group">
+        <label class="form-label">Modelo (FIPE) *</label>
+        <select id="fipe-modelo" class="form-select" disabled>
+          <option value="">Selecione a marca</option>
+        </select>
+      </div>
+
+      <!-- Inputs reais enviados no formulário (ficam visíveis no modo manual) -->
+      <div class="col-md-3 d-none fipe-manual-group">
+        <label class="form-label">Marca *</label>
+        <input type="text" name="marca" id="input-marca" class="form-control" placeholder="Ex: Honda" required>
+      </div>
+      <div class="col-md-3 d-none fipe-manual-group">
+        <label class="form-label">Modelo *</label>
+        <input type="text" name="modelo" id="input-modelo" class="form-control" placeholder="Ex: Civic" required>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Placa *</label>
+        <input type="text" name="placa" class="form-control text-uppercase" placeholder="ABC1D23" required>
+      </div>
+    </div>
+
+    <div class="mt-4 text-end">
+      <button type="submit" class="btn btn-primary px-4">Cadastrar Cliente</button>
+    </div>
+  </form>
+
+  <!-- Listagem -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Clientes Cadastrados</div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Telefone</th>
+            <th>CPF</th>
+            <th>Veículos</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clientes %}
+          <tr>
+            <td class="fw-semibold">{{ c.nome }}</td>
+            <td>{{ c.telefone }}</td>
+            <td>{{ c.cpf or "—" }}</td>
+            <td>{{ c.veiculos_resumo or "Sem veículo" }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('cliente_historico', cliente_id=c.id) }}" class="btn btn-sm btn-outline-primary">
+                Histórico / Orçamentos
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">Nenhum cliente cadastrado ainda.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const selTipo = document.getElementById("fipe-tipo");
+const selMarca = document.getElementById("fipe-marca");
+const selModelo = document.getElementById("fipe-modelo");
+const inpMarca = document.getElementById("input-marca");
+const inpModelo = document.getElementById("input-modelo");
+const chkManual = document.getElementById("modo-manual");
+
+function alternarModoManual(ativar) {
+  chkManual.checked = ativar;
+  document.querySelectorAll(".fipe-select-group").forEach(el => el.classList.toggle("d-none", ativar));
+  document.querySelectorAll(".fipe-manual-group").forEach(el => el.classList.toggle("d-none", !ativar));
+}
+
+chkManual.addEventListener("change", () => alternarModoManual(chkManual.checked));
+
+async function carregarMarcas() {
+  selMarca.innerHTML = '<option value="">Carregando...</option>';
+  selModelo.innerHTML = '<option value="">Selecione a marca</option>';
+  selModelo.disabled = true;
+  inpMarca.value = "";
+  inpModelo.value = "";
+
+  try {
+    const resp = await fetch(`/api/fipe/${selTipo.value}/marcas`);
+    const marcas = await resp.json();
+    if (!marcas.length) throw new Error("FIPE indisponível");
+
+    selMarca.innerHTML = '<option value="">-- Selecione a marca --</option>';
+    marcas.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.codigo;
+      opt.textContent = m.nome;
+      selMarca.appendChild(opt);
+    });
+  } catch {
+    alternarModoManual(true);
+  }
+}
+
+selTipo.addEventListener("change", carregarMarcas);
+
+selMarca.addEventListener("change", async () => {
+  const codigo = selMarca.value;
+  inpMarca.value = codigo ? selMarca.options[selMarca.selectedIndex].textContent : "";
+  inpModelo.value = "";
+
+  if (!codigo) {
+    selModelo.innerHTML = '<option value="">Selecione a marca</option>';
+    selModelo.disabled = true;
+    return;
+  }
+
+  selModelo.innerHTML = '<option value="">Carregando modelos...</option>';
+  selModelo.disabled = true;
+
+  try {
+    const resp = await fetch(`/api/fipe/${selTipo.value}/marcas/${codigo}/modelos`);
+    const modelos = await resp.json();
+    selModelo.innerHTML = '<option value="">-- Selecione o modelo --</option>';
+    modelos.forEach(mod => {
+      const opt = document.createElement("option");
+      opt.value = mod.nome;
+      opt.textContent = mod.nome;
+      selModelo.appendChild(opt);
+    });
+    selModelo.disabled = false;
+  } catch {
+    alternarModoManual(true);
+  }
+});
+
+selModelo.addEventListener("change", () => {
+  inpModelo.value = selModelo.value;
+});
+
+carregarMarcas();
+</script>
+{% endblock %}

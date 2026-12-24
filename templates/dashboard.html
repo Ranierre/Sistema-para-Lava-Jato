@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Painel — Sistema Lava-Jato{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h2 class="fw-bold mb-0" style="color: #1b365d;">Painel Geral</h2>
+      <small class="text-muted">Resumo rápido da operação do dia</small>
+    </div>
+    <a href="{{ url_for('novo_orcamento') }}" class="btn btn-primary">
+      + Novo Orçamento / OS
+    </a>
+  </div>
+
+  <!-- Cards de resumo -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase fw-semibold">Clientes Cadastrados</div>
+          <div class="display-6 fw-bold mt-2" style="color: #1b365d;">{{ total_clientes }}</div>
+          <a href="{{ url_for('clientes') }}" class="small text-decoration-none">Gerenciar clientes →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase fw-semibold">Orçamentos em Aberto</div>
+          <div class="display-6 fw-bold mt-2 text-warning">{{ orcamentos_abertos }}</div>
+          <a href="{{ url_for('novo_orcamento') }}" class="small text-decoration-none">Criar novo orçamento →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase fw-semibold">Ordens em Andamento</div>
+          <div class="display-6 fw-bold mt-2 text-info">{{ os_andamento }}</div>
+          <span class="small text-muted">Veículos agendados ou no pátio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Atalhos rápidos para uso no celular -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold">Acesso Rápido</div>
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-sm-4">
+          <a href="{{ url_for('clientes') }}" class="btn btn-outline-primary w-100 py-3">
+            Cadastrar Cliente e Veículo
+          </a>
+        </div>
+        <div class="col-sm-4">
+          <a href="{{ url_for('novo_orcamento') }}" class="btn btn-outline-success w-100 py-3">
+            Montar Orçamento / PDF
+          </a>
+        </div>
+        <div class="col-sm-4">
+          <a href="{{ url_for('servicos') }}" class="btn btn-outline-secondary w-100 py-3">
+            Catálogo de Serviços
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
